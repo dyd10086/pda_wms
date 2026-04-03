@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 @InstallIn(SingletonComponent.class)
 public class AppModule {
 
-    private static final String BASE_URL = "http://10.0.2.2:8080/api/";
+    private static final String BASE_URL = "http://10.1.16.138:8080/api/";
     private static final String PREF_NAME = "warehouse_pda_prefs";
 
     @Provides
