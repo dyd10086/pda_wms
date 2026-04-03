@@ -1,7 +1,7 @@
 package com.warehouse.pda.util;
 
 import android.text.TextUtils;
-import android.util.Patterns;
+import java.util.regex.Pattern;
 
 public class ValidationUtil {
 
@@ -18,6 +18,6 @@ public class ValidationUtil {
             return false;
         }
         String pattern = "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$";
-        return Patterns.compile(pattern).matcher(ip).matches();
+        return Pattern.compile(pattern).matcher(ip).matches();
     }
 }

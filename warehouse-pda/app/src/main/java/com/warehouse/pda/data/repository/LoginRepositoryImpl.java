@@ -3,6 +3,7 @@ package com.warehouse.pda.data.repository;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
 import com.warehouse.pda.data.remote.api.LoginApi;
+import com.warehouse.pda.data.remote.model.ApiResponse;
 import com.warehouse.pda.data.remote.model.LoginRequest;
 import com.warehouse.pda.data.remote.model.LoginResponse;
 import com.warehouse.pda.domain.model.LoginResult;
@@ -28,13 +29,13 @@ public class LoginRepositoryImpl implements LoginRepository {
     public void login(String username, String password, LoginCallback callback) {
         LoginRequest request = new LoginRequest(username, password);
 
-        loginApi.login(request).enqueue(new Callback<LoginResponse>() {
+        loginApi.login(request).enqueue(new Callback<ApiResponse<LoginResponse.UserData>>() {
             @Override
-            public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+            public void onResponse(Call<ApiResponse<LoginResponse.UserData>> call, Response<ApiResponse<LoginResponse.UserData>> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    LoginResponse loginResponse = response.body();
-                    if (loginResponse.isSuccess() && loginResponse.getData() != null) {
-                        LoginResponse.UserData userData = loginResponse.getData();
+                    ApiResponse<LoginResponse.UserData> apiResponse = response.body();
+                    if (apiResponse.isSuccess() && apiResponse.getData() != null) {
+                        LoginResponse.UserData userData = apiResponse.getData();
                         User user = new User(
                                 userData.getUserId(),
                                 userData.getUsername(),
@@ -44,10 +45,10 @@ public class LoginRepositoryImpl implements LoginRepository {
                         );
                         saveUserToPrefs(user);
                         cachedUser = user;
-                        LoginResult result = new LoginResult(true, loginResponse.getMessage(), user);
+                        LoginResult result = new LoginResult(true, apiResponse.getMessage(), user);
                         callback.onLoginSuccess(result);
                     } else {
-                        callback.onLoginFailed(loginResponse.getMessage());
+                        callback.onLoginFailed(apiResponse.getMessage());
                     }
                 } else {
                     callback.onLoginFailed("登录失败: " + response.code());
@@ -55,7 +56,7 @@ public class LoginRepositoryImpl implements LoginRepository {
             }
 
             @Override
-            public void onFailure(Call<LoginResponse> call, Throwable t) {
+            public void onFailure(Call<ApiResponse<LoginResponse.UserData>> call, Throwable t) {
                 callback.onLoginFailed("网络错误: " + t.getMessage());
             }
         });
@@ -63,16 +64,16 @@ public class LoginRepositoryImpl implements LoginRepository {
 
     @Override
     public void logout(LogoutCallback callback) {
-        loginApi.logout().enqueue(new Callback<LoginResponse>() {
+        loginApi.logout().enqueue(new Callback<ApiResponse<Object>>() {
             @Override
-            public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+            public void onResponse(Call<ApiResponse<Object>> call, Response<ApiResponse<Object>> response) {
                 clearUserFromPrefs();
                 cachedUser = null;
                 callback.onLogoutSuccess();
             }
 
             @Override
-            public void onFailure(Call<LoginResponse> call, Throwable t) {
+            public void onFailure(Call<ApiResponse<Object>> call, Throwable t) {
                 clearUserFromPrefs();
                 cachedUser = null;
                 callback.onLogoutFailed(t.getMessage());
