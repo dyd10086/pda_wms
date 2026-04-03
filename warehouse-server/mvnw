@@ -1,0 +1,6 @@
+#!/bin/sh
+# Maven Wrapper script
+MAVEN_PROJECTBASEDIR="${MAVEN_BASEDIR:-$(dirname "$0")}"
+MAVEN_OPTS="-Xmx64m"
+
+exec mvn "$@"

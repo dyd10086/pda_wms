@@ -1,0 +1,19 @@
+buildscript {
+    ext {
+        kotlin_version = '1.8.22'
+        hilt_version = '2.48'
+        retrofit_version = '2.9.0'
+        okhttp_version = '4.11.0'
+        room_version = '2.5.2'
+        lifecycle_version = '2.6.2'
+    }
+}
+
+plugins {
+    id 'com.android.application' version '8.2.2' apply false
+    id 'com.google.dagger.hilt.android' version '2.48' apply false
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
